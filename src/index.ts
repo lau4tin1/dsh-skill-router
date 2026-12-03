@@ -34,6 +34,21 @@ import { Config, resolveCacheDir, toEmbeddingConfig, toSelectionConfig } from '.
 import { renderSelection } from './render.ts';
 import type { SelectedSkill } from './render.ts';
 
+/**
+ * Declare the message source this plugin injects. DSH 0.2.x removed the old
+ * catch-all `plugin` source kind; each producer now declares its own kind in
+ * its own module. The `form: 'instructions'` keeps the injected block
+ * presentable as model-following instructions rather than opaque content.
+ */
+declare module '@deepseek-ai/dsh-llm' {
+  interface MessageSourceMap {
+    'skill-router': {
+      kind: 'skill-router';
+      form: 'instructions';
+    };
+  }
+}
+
 export { Config };
 export const name = 'skill-router';
 export const inject = ['skills', 'agents'];
@@ -134,7 +149,7 @@ export function apply(ctx: Context, config: Config): void {
 
       const message = createUserMessage({
         content: [{ type: 'text', text: renderSelection(loaded) }],
-        source: { kind: 'plugin', plugin: name, form: 'instructions' },
+        source: { kind: 'skill-router', form: 'instructions' },
       });
 
       return { ...decision, messages: [...decision.messages, message] };

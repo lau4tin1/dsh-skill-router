@@ -151,6 +151,13 @@ export class TransformersEmbeddingBackend implements EmbeddingBackend {
         // first download lands outside the working directory.
         env.cacheDir = this.cacheDir;
         env.allowRemoteModels = true;
+        // transformers.js does not read HF_ENDPOINT itself, so bridge it here.
+        // Set HF_ENDPOINT=https://hf-mirror.com to download through the mirror
+        // when huggingface.co is unreachable. Leave unset for the official hub.
+        const endpoint = process.env.HF_ENDPOINT?.trim();
+        if (endpoint) {
+          env.remoteHost = endpoint.endsWith('/') ? endpoint : `${endpoint}/`;
+        }
         return pipeline('feature-extraction', this.modelId, {
           dtype: this.dtype,
           // Single-threaded inference: the e5 family's vectors concentrate

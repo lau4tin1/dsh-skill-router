@@ -87,7 +87,8 @@ async function main(): Promise<void> {
   const skills = loadSkills();
   console.log(`loaded ${skills.length} skills from .agents/skills/`);
 
-  // The real semantic model (first run downloads it to ~/.dsh/skill-router/models).
+  // The real semantic model (first run downloads it to $DSH_HOME/skill-router/models,
+  // defaulting to ~/.dsh/skill-router/models — shared with a live DSH profile).
   // MODEL=<hf-id> [DTYPE=fp32|q8] node demo/e2e.ts — A/B test models without code edits.
   const backend = process.env.MODEL === undefined
     ? createEmbeddingBackend()
